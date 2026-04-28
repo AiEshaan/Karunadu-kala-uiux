@@ -1,0 +1,12 @@
+{
+  "name": "Karunada-Kala",
+  "description": "Android application for cultural discovery of Karnataka arts, featuring artist maps, event listings, and heritage workshops.",
+  "requestFramePermissions": [
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "Firebase",
+    "Google Maps",
+    "Real-time Updates"
+  ]
+}

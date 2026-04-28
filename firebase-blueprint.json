@@ -1,0 +1,156 @@
+{
+  "entities": {
+    "Art": {
+      "title": "Art Form",
+      "description": "Information about a traditional Karnataka art form",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "category": { "type": "string", "enum": ["Dance", "Music", "Craft", "Drama", "Visual Art"] },
+        "description": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "history": { "type": "string" },
+        "region": { "type": "string" }
+      },
+      "required": ["id", "name", "category", "description", "imageUrl"]
+    },
+    "Artist": {
+      "title": "Artist",
+      "description": "Profile of a traditional artist",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "bio": { "type": "string" },
+        "artForms": { "type": "array", "items": { "type": "string" } },
+        "imageUrl": { "type": "string" },
+        "location": {
+          "type": "object",
+          "properties": {
+            "latitude": { "type": "number" },
+            "longitude": { "type": "number" },
+            "address": { "type": "string" }
+          }
+        },
+        "whatsapp": { "type": "string" },
+        "rating": { "type": "number" }
+      },
+      "required": ["id", "name", "bio", "artForms", "location"]
+    },
+    "Event": {
+      "title": "Cultural Event",
+      "description": "Cultural program or festival",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "startDate": { "type": "string", "format": "date-time" },
+        "endDate": { "type": "string", "format": "date-time" },
+        "location": { "type": "string" },
+        "imageUrl": { "type": "string" },
+        "organizerId": { "type": "string" }
+      },
+      "required": ["id", "title", "startDate", "location"]
+    },
+    "Workshop": {
+      "title": "Workshop",
+      "description": "Learning session for an art form",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "artFormId": { "type": "string" },
+        "artistId": { "type": "string" },
+        "description": { "type": "string" },
+        "price": { "type": "number" },
+        "duration": { "type": "string" },
+        "imageUrl": { "type": "string" }
+      },
+      "required": ["id", "title", "artFormId", "artistId", "price"]
+    }
+  },
+  "firestore": {
+    "/arts/{artId}": {
+      "schema": "Art",
+      "description": "Collection of Karnataka traditional art forms"
+    },
+    "/artists/{artistId}": {
+      "schema": "Artist",
+      "description": "Collection of traditional artists"
+    },
+    "/events/{eventId}": {
+      "schema": "Event",
+      "description": "Collection of cultural events"
+    },
+    "/workshops/{workshopId}": {
+      "schema": "Workshop",
+      "description": "Collection of learning workshops"
+    },
+    "/registrations/{regId}": {
+      "schema": {
+        "type": "object",
+        "properties": {
+          "eventId": { "type": "string" },
+          "userId": { "type": "string" },
+          "timestamp": { "type": "string", "format": "date-time" }
+        }
+      },
+      "description": "Event registrations"
+    },
+    "/enrollments/{enrolId}": {
+      "schema": {
+        "type": "object",
+        "properties": {
+          "workshopId": { "type": "string" },
+          "userId": { "type": "string" },
+          "timestamp": { "type": "string", "format": "date-time" }
+        }
+      },
+      "description": "Workshop enrollments"
+    },
+    "/likes/{likeId}": {
+      "schema": {
+        "type": "object",
+        "properties": {
+          "artId": { "type": "string" },
+          "userId": { "type": "string" },
+          "timestamp": { "type": "string", "format": "date-time" }
+        },
+        "required": ["artId", "userId"]
+      },
+      "description": "User favorite artworks"
+    },
+    "/posts/{postId}": {
+      "schema": {
+        "type": "object",
+        "properties": {
+          "userId": { "type": "string" },
+          "userName": { "type": "string" },
+          "userAvatar": { "type": "string" },
+          "imageUrl": { "type": "string" },
+          "caption": { "type": "string" },
+          "location": { "type": "string" },
+          "timestamp": { "type": "string", "format": "date-time" }
+        },
+        "required": ["userId", "imageUrl", "userName"]
+      },
+      "description": "Community shared posts"
+    },
+    "/registrations/{regId}": {
+      "schema": {
+        "type": "object",
+        "properties": {
+          "userId": { "type": "string" },
+          "itemId": { "type": "string" },
+          "itemType": { "type": "string", "enum": ["event", "workshop"] },
+          "itemName": { "type": "string" },
+          "timestamp": { "type": "string", "format": "date-time" }
+        },
+        "required": ["userId", "itemId", "itemType"]
+      },
+      "description": "User bookings for events and workshops"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "apiKey": "PASTE_WEB_API_KEY_HERE",
+  "authDomain": "karunada-kala.firebaseapp.com",
+  "projectId": "karunada-kala",
+  "storageBucket": "karunada-kala.firebasestorage.app",
+  "messagingSenderId": "204635381556",
+  "appId": "1:204635381556:android:0cd157b269db2127998f61",
+  "firestoreDatabaseId": "(default)"
+}

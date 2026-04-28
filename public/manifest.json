@@ -1,0 +1,17 @@
+{
+  "name": "Karnataka Heritage Guild",
+  "short_name": "Heritage",
+  "description": "Premium digital guide to Karnataka's arts and history",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FCFAFA",
+  "theme_color": "#1A3C34",
+  "icons": [
+    {
+      "src": "https://img.icons8.com/color/512/temple.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

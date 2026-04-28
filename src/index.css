@@ -1,0 +1,148 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&family=Inter:wght@100..900&display=swap');
+@import "tailwindcss";
+@import url('https://unpkg.com/leaflet@1.9.4/dist/leaflet.css');
+@import url('https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.css');
+@import url('https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.Default.css');
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+@theme {
+  --font-serif: "Cormorant Garamond", serif;
+  --font-sans: "Inter", sans-serif;
+  
+  --color-art-bg: #FDFBF7;
+  --color-art-ink: #3D3935;
+  --color-art-rail: #F5F1E9;
+  --color-art-border: #E7D7C1;
+  --color-art-brand: #1A3C34;
+  --color-art-clay: #8B4513;
+  --color-art-terra: #BF4F26;
+  --color-art-cream: #FDFBF7;
+  --color-art-gold: #D4AF37;
+  
+  --shadow-art: 0 10px 40px -10px rgba(26, 60, 52, 0.08);
+  --shadow-art-lg: 0 30px 60px -15px rgba(26, 60, 52, 0.12);
+}
+
+.dark {
+  --color-art-bg: #121212;
+  --color-art-ink: #F5F1E9;
+  --color-art-rail: #1C1C1C;
+  --color-art-border: #2D2D2D;
+  --color-art-brand: #2A5D51;
+  --color-art-clay: #A0522D;
+  --color-art-terra: #D35400;
+  --color-art-cream: #1A1A1A;
+  --color-art-gold: #E5C366;
+}
+
+@layer base {
+  body {
+    @apply bg-art-bg text-art-ink font-sans antialiased transition-colors duration-500 overflow-x-hidden;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-serif;
+  }
+}
+
+@layer utilities {
+  .text-glow {
+    text-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
+  }
+  
+  .ceramic-card {
+    @apply bg-art-bg border border-art-border/30 shadow-[var(--shadow-art)] transition-all duration-700;
+  }
+  
+  .ceramic-card:hover {
+    @apply shadow-[var(--shadow-art-lg)] -translate-y-1;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.grain-bg {
+  position: fixed;
+  top: -150%;
+  left: -150%;
+  width: 300%;
+  height: 300%;
+  background-image: url("https://grainy-gradients.vercel.app/noise.svg");
+  opacity: 0.12;
+  pointer-events: none;
+  z-index: -50;
+  animation: noise 1s steps(2) infinite;
+}
+
+@keyframes noise {
+  0% { transform: translate(0, 0); }
+  10% { transform: translate(-5%, -5%); }
+  20% { transform: translate(-10%, 5%); }
+  30% { transform: translate(5%, -10%); }
+  40% { transform: translate(-5%, 15%); }
+  50% { transform: translate(-10%, 5%); }
+  60% { transform: translate(15%, 0); }
+  70% { transform: translate(0, 10%); }
+  80% { transform: translate(-15%, 0); }
+  90% { transform: translate(10%, 5%); }
+  100% { transform: translate(5%, 0); }
+}
+
+/* Custom Leaflet overrides */
+.leaflet-popup-content-wrapper {
+  background-color: var(--color-art-bg) !important;
+  color: var(--color-art-ink) !important;
+  border-radius: 24px !important;
+  box-shadow: 0 10px 25px -5px rgba(26, 60, 52, 0.1), 0 8px 10px -6px rgba(26, 60, 52, 0.1) !important;
+  border: 1px solid var(--color-art-border) !important;
+}
+
+.leaflet-popup-content {
+  margin: 12px !important;
+  font-family: var(--font-sans) !important;
+}
+
+.leaflet-popup-tip {
+  background-color: var(--color-art-bg) !important;
+  box-shadow: none !important;
+  border: 1px solid var(--color-art-border) !important;
+}
+
+/* Custom Cluster Styling */
+.marker-cluster-small {
+  background-color: rgba(26, 60, 52, 0.1) !important;
+}
+.marker-cluster-small div {
+  background-color: rgba(26, 60, 52, 0.6) !important;
+  color: white !important;
+  font-weight: bold !important;
+}
+
+.marker-cluster-medium {
+  background-color: rgba(26, 60, 52, 0.2) !important;
+}
+.marker-cluster-medium div {
+  background-color: rgba(26, 60, 52, 0.7) !important;
+  color: white !important;
+  font-weight: bold !important;
+}
+
+.marker-cluster-large {
+  background-color: rgba(26, 60, 52, 0.3) !important;
+}
+.marker-cluster-large div {
+  background-color: rgba(26, 60, 52, 0.8) !important;
+  color: white !important;
+  font-weight: bold !important;
+}

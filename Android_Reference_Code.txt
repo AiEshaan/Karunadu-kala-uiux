@@ -1,0 +1,357 @@
+/*
+ * KARUNADA-KALA ANDROID (KOTLIN) REFERENCE
+ * These files represent the equivalent Android implementation for this architecture.
+ */
+
+/* --- data/models/Entities.kt --- */
+/*
+package com.karunadakala.data.models
+
+import com.google.firebase.firestore.PropertyName
+
+enum class ArtCategory(val value: String) {
+    DANCE("Dance"),
+    MUSIC("Music"),
+    CRAFT("Craft"),
+    DRAMA("Drama"),
+    VISUAL_ART("Visual Art")
+}
+
+data class Art(
+    val id: String = "",
+    val name: String = "",
+    val category: String = "", // Map to ArtCategory.value
+    val description: String = "",
+    val imageUrl: String = "",
+    val history: String? = null,
+    val region: String? = null
+)
+
+data class Artist(
+    val id: String = "",
+    val name: String = "",
+    val bio: String = "",
+    val artForms: List<String> = emptyList(),
+    val imageUrl: String = "",
+    val location: Location = Location(),
+    val whatsapp: String? = null,
+    val rating: Double? = null
+)
+
+data class Location(
+    val latitude: Double = 0.0,
+    val longitude: Double = 0.0,
+    val address: String = ""
+)
+
+/* --- data/repositories/ArtRepository.kt --- */
+/*
+package com.karunadakala.data.repositories
+
+import com.karunadakala.data.models.Art
+import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.tasks.await
+
+interface ArtRepository {
+    suspend fun getArts(): List<Art>
+    suspend fun getArtById(id: string): Art?
+}
+
+class ArtRepositoryImpl(
+    private val firestore: FirebaseFirestore = FirebaseFirestore.getInstance()
+) : ArtRepository {
+    
+    override suspend fun getArts(): List<Art> {
+        return try {
+            firestore.collection("arts")
+                .get()
+                .await()
+                .toObjects(Art::class.java)
+        } catch (e: Exception) {
+            emptyList()
+        }
+    }
+
+    override suspend fun getArtById(id: String): Art? {
+        return try {
+            firestore.collection("arts").document(id)
+                .get()
+                .await()
+                .toObject(Art::class.java)
+        } catch (e: Exception) {
+            null
+        }
+    }
+}
+
+/* --- ui/viewmodels/ExploreViewModel.kt --- */
+/*
+package com.karunadakala.ui.viewmodels
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.karunadakala.data.models.Art
+import com.karunadakala.data.repositories.ArtRepository
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+data class ExploreUiState(
+    val arts: List<Art> = emptyList(),
+    val isLoading: Boolean = false,
+    val error: String? = null,
+    val selectedCategory: String = "All Traditions",
+    val searchQuery: String = ""
+)
+
+class ExploreViewModel(
+    private val repository: ArtRepository
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(ExploreUiState())
+    val uiState: StateFlow<ExploreUiState> = _uiState.asStateFlow()
+
+    init {
+        loadArts()
+    }
+
+    fun loadArts() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoading = true) }
+            try {
+                val allArts = repository.getArts()
+                filterArts(allArts)
+            } catch (e: Exception) {
+                _uiState.update { it.copy(isLoading = false, error = e.message) }
+            }
+        }
+    }
+
+    fun onCategorySelected(category: String) {
+        _uiState.update { it.copy(selectedCategory = category) }
+        loadArts() // Re-filter in a real app or filter in memory
+    }
+
+    fun onSearchQueryChanged(query: String) {
+        _uiState.update { it.copy(searchQuery = query) }
+        // Debounce and filter logic here
+    }
+
+    private fun filterArts(allArts: List<Art>) {
+        val filtered = allArts.filter { art ->
+            val matchesCategory = _uiState.value.selectedCategory == "All Traditions" || 
+                                art.category == _uiState.value.selectedCategory
+            val matchesSearch = art.name.contains(_uiState.value.searchQuery, ignoreCase = true)
+            matchesCategory && matchesSearch
+        }
+        _uiState.update { it.copy(arts = filtered, isLoading = false) }
+    }
+}
+
+/* --- ui/screens/ExploreScreen.kt --- */
+/*
+package com.karunadakala.ui.screens
+
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
+import com.karunadakala.ui.viewmodels.ExploreViewModel
+import com.karunadakala.data.models.Art
+
+@Composable
+fun ExploreScreen(viewModel: ExploreViewModel) {
+    val uiState by viewModel.uiState.collectAsState()
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFFFDFBF7))
+            .padding(24.dp)
+    ) {
+        ExploreHeader()
+        
+        Spacer(modifier = Modifier.height(32.dp))
+        
+        SearchBar(
+            query = uiState.searchQuery,
+            onQueryChange = { viewModel.onSearchQueryChanged(it) }
+        )
+        
+        Spacer(modifier = Modifier.height(24.dp))
+        
+        CategorySelector(
+            selectedCategory = uiState.selectedCategory,
+            onCategorySelected = { viewModel.onCategorySelected(it) }
+        )
+        
+        Spacer(modifier = Modifier.height(32.dp))
+
+        if (uiState.isLoading) {
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                CircularProgressIndicator(color = Color(0xFF1A3C34))
+            }
+        } else {
+            ArtList(arts = uiState.arts)
+        }
+    }
+}
+
+@Composable
+fun ExploreHeader() {
+    Column {
+        Text(
+            text = "Karunada Kala",
+            fontSize = 42.sp,
+            fontFamily = FontFamily.Serif,
+            color = Color(0xFF1A3C34)
+        )
+        Text(
+            text = "Rediscovering the Golden Heritage of Karnataka",
+            fontSize = 16.sp,
+            fontStyle = FontStyle.Italic,
+            color = Color(0xFF8B4513)
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SearchBar(query: String, onQueryChange: (String) -> Unit) {
+    TextField(
+        value = query,
+        onValueChange = onQueryChange,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(50.dp)),
+        placeholder = { Text("Search art forms...", fontStyle = FontStyle.Italic) },
+        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+        colors = TextFieldDefaults.textFieldColors(
+            containerColor = Color(0xFFF5F1E9),
+            focusedIndicatorColor = Color.Transparent,
+            unfocusedIndicatorColor = Color.Transparent
+        )
+    )
+}
+
+@Composable
+fun CategorySelector(selectedCategory: String, onCategorySelected: (String) -> Unit) {
+    val categories = listOf("All Traditions", "Dance", "Music", "Craft", "Drama")
+    Row(modifier = Modifier.horizontalScroll(rememberScrollState())) {
+        categories.forEach { category ->
+            FilterChip(
+                selected = selectedCategory == category,
+                onClick = { onCategorySelected(category) },
+                label = { Text(category, fontSize = 10.sp, fontWeight = FontWeight.Bold) },
+                modifier = Modifier.padding(end = 8.dp),
+                shape = RoundedCornerShape(50.dp)
+            )
+        }
+    }
+}
+
+@Composable
+fun ArtList(arts: List<Art>) {
+    LazyColumn(verticalArrangement = Arrangement.spacedAs(16.dp)) {
+        items(arts) { art ->
+            ArtCard(art)
+        }
+    }
+}
+
+@Composable
+fun ArtCard(art: Art) {
+    Card(
+        modifier = Modifier.fillMaxWidth().height(280.dp),
+        shape = RoundedCornerShape(40.dp)
+    ) {
+        Box {
+            AsyncImage(
+                model = art.imageUrl,
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop
+            )
+            Column(
+                modifier = Modifier.fillMaxSize().padding(24.dp),
+                verticalArrangement = Arrangement.Bottom
+            ) {
+                Text(art.category.uppercase(), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                Text(art.name, fontSize = 32.sp, fontFamily = FontFamily.Serif, color = Color.White)
+                Text(art.description, fontSize = 12.sp, color = Color.White, maxLines = 2)
+            }
+        }
+    }
+}
+*/
+
+/* --- ui/viewmodels/ArtDetailViewModel.kt --- */
+/*
+package com.karunadakala.ui.viewmodels
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.karunadakala.data.models.Art
+import com.karunadakala.data.repositories.ArtRepository
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+
+class ArtDetailViewModel(
+    private val repository: ArtRepository,
+    private val artId: String
+) : ViewModel() {
+    private val _art = MutableStateFlow<Art?>(null)
+    val art = _art.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            _art.value = repository.getArtById(artId)
+            // Increment logic here
+        }
+    }
+}
+*/
+
+/* --- ui/screens/ArtDetailScreen.kt --- */
+/*
+package com.karunadakala.ui.screens
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.Modifier
+import com.karunadakala.ui.viewmodels.ArtDetailViewModel
+
+@Composable
+fun ArtDetailScreen(viewModel: ArtDetailViewModel) {
+    val art = viewModel.art.collectAsState().value ?: return
+    
+    // Parallax and Detailed Layout Pattern
+    Scaffold { padding ->
+        Column(modifier = Modifier.padding(padding)) {
+           // Hero Image
+           // Text Content
+           // Heritage lineage
+        }
+    }
+}
+*/
+*/

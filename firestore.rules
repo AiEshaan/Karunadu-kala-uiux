@@ -1,0 +1,92 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Phase 3: Primitive Definition
+    function isSignedIn() { return request.auth != null; }
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+    function isOwner(userId) { return isSignedIn() && request.auth.uid == userId; }
+
+    // Validation Blueprints
+    function isValidArt(data) {
+      return data.keys().hasAll(['id', 'name', 'category', 'description', 'imageUrl']) &&
+             data.keys().size() >= 5 &&
+             data.id is string &&
+             data.name is string && data.name.size() <= 128 &&
+             data.category is string &&
+             data.description is string && data.description.size() <= 5000 &&
+             data.imageUrl is string;
+    }
+
+    function isValidLike(data) {
+      return data.keys().hasAll(['artId', 'userId', 'timestamp']) &&
+             data.keys().size() == 3 &&
+             isValidId(data.artId) &&
+             data.userId == request.auth.uid &&
+             data.timestamp is string; // Using string format from blueprint
+    }
+
+    function isValidPost(data) {
+      return data.keys().hasAll(['userId', 'imageUrl', 'userName']) &&
+             data.userId == request.auth.uid &&
+             data.imageUrl is string &&
+             data.userName is string && data.userName.size() <= 100;
+    }
+
+    function isValidRegistration(data) {
+      return data.keys().hasAll(['userId', 'itemId', 'itemType']) &&
+             data.userId == request.auth.uid &&
+             isValidId(data.itemId) &&
+             data.itemType in ['event', 'workshop'];
+    }
+
+    // Collections
+    match /arts/{artId} {
+      allow read: if true;
+      allow create, update, delete: if false; // Managed by admin/seed
+    }
+
+    match /artists/{artistId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /events/{eventId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /workshops/{workshopId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /likes/{likeId} {
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidLike(incoming());
+      allow delete: if isSignedIn() && existing().userId == request.auth.uid;
+    }
+
+    match /posts/{postId} {
+      allow read: if true;
+      allow create: if isSignedIn() && isValidPost(incoming());
+      allow update: if isSignedIn() && existing().userId == request.auth.uid && 
+                      incoming().diff(existing()).affectedKeys().hasOnly(['caption', 'location']);
+      allow delete: if isSignedIn() && existing().userId == request.auth.uid;
+    }
+
+    match /registrations/{regId} {
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidRegistration(incoming());
+      allow delete: if isSignedIn() && existing().userId == request.auth.uid;
+    }
+  }
+}
